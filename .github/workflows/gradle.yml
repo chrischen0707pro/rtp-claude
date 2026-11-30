@@ -17,7 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 25
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,3 +31,17 @@ jobs:
       - name: Build Random Teleport Fabric
         working-directory: random-teleport-fabric-26.2/random-teleport
         run: gradle build --no-daemon
+
+      - name: Show generated JAR files
+        if: always()
+        run: |
+          find random-teleport-fabric-26.2/random-teleport/build \
+            -type f -name "*.jar" -print
+
+      - name: Upload Fabric Mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: random-teleport-fabric
+          path: random-teleport-fabric-26.2/random-teleport/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
